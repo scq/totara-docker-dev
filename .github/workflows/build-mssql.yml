@@ -19,9 +19,16 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Every job states the permissions it needs
+permissions: {}
+
 jobs:
   build-mssql-images:
     name: Build MSSQL images
+    # The images are pushed to ghcr.io with the workflow token
+    permissions:
+      contents: read
+      packages: write
     strategy:
       fail-fast: false
       matrix:
@@ -32,7 +39,6 @@ jobs:
       context: ./mssql
       dockerfile: ${{ matrix.version }}/Dockerfile
       multiarch: false # Mssql does not support multiple architectures
-    secrets: inherit
 
   scan-mssql-images:
     name: Scan MSSQL images

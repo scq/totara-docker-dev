@@ -7,6 +7,9 @@ on:
       - 'php/includes/**'
       - '.github/workflows/validate-config.yml'
 
+permissions:
+  contents: read
+
 jobs:
   validate-config:
     name: Validate for PHP ${{ matrix.php-version }}

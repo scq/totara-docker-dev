@@ -20,9 +20,16 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Every job states the permissions it needs
+permissions: {}
+
 jobs:
   build-php-images:
     name: Build PHP images
+    # The images are pushed to ghcr.io with the workflow token
+    permissions:
+      contents: read
+      packages: write
     uses: ./.github/workflows/build-image.yml
     strategy:
       fail-fast: false
@@ -32,7 +39,6 @@ jobs:
       image: php${{ matrix.version }}
       context: ./php
       dockerfile: php${{ matrix.version }}/Dockerfile
-    secrets: inherit
 
   scan-php-images:
     name: Scan PHP images

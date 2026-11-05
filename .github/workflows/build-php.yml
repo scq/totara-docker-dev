@@ -30,7 +30,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: ./.github/workflows/build-image.yml
+    uses: $/.github/workflows/build-image.yml
     strategy:
       fail-fast: false
       matrix:
@@ -48,6 +48,6 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: ./.github/workflows/scan-images.yml
+    uses: $/.github/workflows/scan-images.yml
     with:
       images: '["php73", "php74", "php80", "php81", "php82", "php83", "php84", "php85"]'

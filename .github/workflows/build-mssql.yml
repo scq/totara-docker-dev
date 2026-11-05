@@ -33,7 +33,7 @@ jobs:
       fail-fast: false
       matrix:
         version: [2017, 2019, 2022]
-    uses: ./.github/workflows/build-image.yml
+    uses: $/.github/workflows/build-image.yml
     with:
       image: mssql${{ matrix.version }}
       context: ./mssql
@@ -48,6 +48,6 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: ./.github/workflows/scan-images.yml
+    uses: $/.github/workflows/scan-images.yml
     with:
       images: '["mssql2017", "mssql2019", "mssql2022"]'

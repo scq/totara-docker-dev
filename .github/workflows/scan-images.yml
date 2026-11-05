@@ -70,7 +70,7 @@ jobs:
           echo "images=$IMAGES" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
       - name: Set up Trivy
-        uses: ./.github/actions/setup-trivy
+        uses: $/.github/actions/setup-trivy
       - name: Download vulnerability database
         run: trivy image --download-db-only
 
@@ -93,7 +93,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
       - name: Set up Trivy
-        uses: ./.github/actions/setup-trivy
+        uses: $/.github/actions/setup-trivy
       - name: Run Trivy vulnerability scanner
         env:
           IMAGE: ${{ matrix.image }}

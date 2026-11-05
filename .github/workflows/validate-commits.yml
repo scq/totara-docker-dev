@@ -11,12 +11,23 @@ jobs:
   validate-commits:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          fetch-depth: 0
-      - name: Validate commits are Conventional Commits
-        uses: ./.github/actions/cc-checker
-        with:
-          commit-types: '["feat","fix","docs","test","ci","refactor","perf","chore","revert"]'
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+      # release-please builds the changelog from the commit types, so every commit needs one
+      - name: Check every commit is a Conventional Commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          TYPES: feat|fix|docs|test|ci|refactor|perf|chore|revert
+        run: |
+          pattern="^($TYPES)(\([^)]*\))?!?: .+"
+          failed=0
+          while read -r sha subject; do
+            if [[ ! "$subject" =~ $pattern ]]; then
+              echo "::error::Commit ${sha:0:7} has an invalid or missing type: $subject"
+              failed=1
+            fi
+          done < <(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits" --paginate \
+            --jq '.[] | "\(.sha) \(.commit.message | split("\n")[0])"')
+          if (( failed )); then
+            echo "::error::Commit subjects must be 'type: summary' or 'type(scope): summary', with type one of: ${TYPES//|/, }"
+            exit 1
+          fi

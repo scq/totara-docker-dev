@@ -6,6 +6,11 @@ on:
       - 'tools/**'
       - '.github/workflows/test-tools.yml'
 
+# A new push to a pull request cancels its stale run
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

@@ -1,3 +1,5 @@
+name: Build image
+
 on:
   workflow_call:
     inputs:
@@ -28,6 +30,9 @@ on:
 # Each platform builds on its own native runner, as arm64 under QEMU is slow and segfaults at random.
 # When publishing, each platform is pushed by digest, and the merge job tags the multi-arch image.
 
+# The caller grants what the jobs ask for, each job narrows it to what it uses
+permissions: {}
+
 env:
   IMAGE: ghcr.io/totara/docker-dev-${{ inputs.image }}
   KEY_LABEL: com.totara.docker-dev.build-key
@@ -36,6 +41,9 @@ jobs:
   prepare:
     name: Prepare ${{ inputs.image }} build
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: read # Inspects the published image to see whether it is up to date
     outputs:
       mode: ${{ steps.mode.outputs.mode }}
       version: ${{ steps.mode.outputs.version }}
@@ -143,6 +151,9 @@ jobs:
     needs: prepare
     if: ${{ needs.prepare.outputs.up-to-date != 'true' }}
     runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write # Pushes each platform image by digest
     strategy:
       # A publish stops at the first failed platform, a pull request builds them all
       fail-fast: ${{ needs.prepare.outputs.mode != 'pr' }}
@@ -221,6 +232,8 @@ jobs:
         && needs.prepare.outputs.mode != 'pr'
         && (needs.prepare.outputs.up-to-date != 'true' || needs.prepare.outputs.latest == 'true') }}
     runs-on: ubuntu-24.04
+    permissions:
+      packages: write # Tags the multi-arch image from the pushed digests
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
       UP_TO_DATE: ${{ needs.prepare.outputs.up-to-date }}

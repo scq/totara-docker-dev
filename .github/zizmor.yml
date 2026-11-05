@@ -1,0 +1,6 @@
+rules:
+  concurrency-limits:
+    ignore:
+      # Each scan uploads its own SARIF category and the build callers already queue their publishing
+      # runs, so a concurrency group here would only cancel results that are still wanted
+      - scan-images.yml

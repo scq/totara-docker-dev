@@ -26,10 +26,9 @@ permissions: {}
 jobs:
   build-php-images:
     name: Build PHP images
-    # The images are pushed to ghcr.io with the workflow token
     permissions:
       contents: read
-      packages: write
+      packages: write # The images are pushed to ghcr.io with the workflow token
     uses: $/.github/workflows/build-image.yml
     strategy:
       fail-fast: false
@@ -47,7 +46,7 @@ jobs:
     if: github.event_name != 'pull_request'
     permissions:
       contents: read
-      security-events: write
+      security-events: write # The scan results are uploaded to the Security tab
     uses: $/.github/workflows/scan-images.yml
     with:
       images: '["php73", "php74", "php80", "php81", "php82", "php83", "php84", "php85"]'

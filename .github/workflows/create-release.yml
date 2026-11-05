@@ -5,15 +5,21 @@ on:
     branches:
       - master
 
+# Runs are queued so two pushes never update the release pull request at once
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
 jobs:
   release-please:
+    name: Create or update the release pull request
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      pull-requests: write
+      contents: write # release-please pushes the release branch and tag
+      pull-requests: write # release-please opens and updates the release pull request
     steps:
       - name: Create or update the release pull request
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0

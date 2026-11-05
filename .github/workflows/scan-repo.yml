@@ -12,6 +12,11 @@ on:
   schedule:
     - cron: '0 18 * * 0' # Run every Monday at 6am NZST / 7am NZDT
 
+# A new push to a pull request cancels its stale scan, master and scheduled runs are queued
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -21,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      security-events: write
+      security-events: write # The scan results are uploaded to the Security tab
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

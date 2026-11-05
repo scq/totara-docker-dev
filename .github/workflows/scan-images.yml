@@ -85,7 +85,7 @@ jobs:
         image: ${{ fromJSON(needs.prepare-db.outputs.images) }}
     permissions:
       contents: read
-      security-events: write
+      security-events: write # The scan results are uploaded to the Security tab
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

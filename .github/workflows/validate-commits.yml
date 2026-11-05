@@ -4,11 +4,17 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
 
+# A new push to a pull request cancels its stale run
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   validate-commits:
+    name: Validate commits
     runs-on: ubuntu-latest
     steps:
       # release-please builds the changelog from the commit types, so every commit needs one

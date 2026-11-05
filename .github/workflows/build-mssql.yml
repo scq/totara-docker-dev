@@ -25,10 +25,9 @@ permissions: {}
 jobs:
   build-mssql-images:
     name: Build MSSQL images
-    # The images are pushed to ghcr.io with the workflow token
     permissions:
       contents: read
-      packages: write
+      packages: write # The images are pushed to ghcr.io with the workflow token
     strategy:
       fail-fast: false
       matrix:
@@ -47,7 +46,7 @@ jobs:
     if: github.event_name != 'pull_request'
     permissions:
       contents: read
-      security-events: write
+      security-events: write # The scan results are uploaded to the Security tab
     uses: $/.github/workflows/scan-images.yml
     with:
       images: '["mssql2017", "mssql2019", "mssql2022"]'

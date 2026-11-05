@@ -34,7 +34,7 @@ jobs:
           sudo mkdir -p /var/www/totara
           sudo ln -sf "$GITHUB_WORKSPACE/php/includes" /var/www/totara/includes
       - name: Set up PHP ${{ matrix.php-version }}
-        uses: shivammathur/setup-php@c541c155eee45413f5b09a52248675b1a2575231 # v2.31.1
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php-version }}
       - name: Validate config.php syntax (PHP ${{ matrix.php-version }})

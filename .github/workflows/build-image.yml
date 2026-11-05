@@ -45,9 +45,10 @@ jobs:
       up-to-date: ${{ steps.check.outputs.up-to-date }}
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
+          persist-credentials: false
       - name: Work out the build mode and version
         id: mode
         run: |
@@ -151,9 +152,10 @@ jobs:
       MODE: ${{ needs.prepare.outputs.mode }}
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
+          persist-credentials: false
       - name: Log in to GitHub Container Registry
         if: ${{ env.MODE != 'pr' }}
         uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0

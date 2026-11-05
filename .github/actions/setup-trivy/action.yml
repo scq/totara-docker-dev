@@ -40,7 +40,8 @@ runs:
 
     - name: Add Trivy to PATH
       shell: bash
-      run: echo "$HOME/.local/trivy" >> "$GITHUB_PATH"
+      # The only value written is $HOME, so nothing attacker controlled reaches the PATH
+      run: echo "$HOME/.local/trivy" >> "$GITHUB_PATH" # zizmor: ignore[github-env]
 
     - name: Work out the cache date
       id: date

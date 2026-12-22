@@ -299,6 +299,21 @@ if (!empty($_SERVER['HTTP_X_FORWARDED_HOST']) && preg_match($ngrok_hostname_rege
 $CFG->smtphosts = 'maildev:1025';
 
 
+// Let Totara send requests to *.localhost, for example webhooks to an app at http://host-5173.localhost
+// These are the default blocked hosts without 127.0.0.0/8
+if (!isset($CFG->curlsecurityblockedhosts)) {
+    $CFG->curlsecurityblockedhosts = implode("\n", [
+        '192.168.0.0/16',
+        '10.0.0.0/8',
+        '172.16.0.0/12',
+        '0.0.0.0',
+        'localhost',
+        '169.254.169.254',
+        '0000::1',
+    ]);
+}
+
+
 // ClamAV antivirus, only active while the clamav container is running.
 // clamdscan is invoked with --fdpass (Totara adds that automatically whenever the binary is named
 // clamdscan), which hands the open file descriptor to clamd, so the clamav container does not need

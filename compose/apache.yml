@@ -10,9 +10,9 @@ services:
       - REMOTE_DATA
       - REMOTE_SRC
     ports:
-      - "80:80"
-      - "443:443"
-      - "8443:8443" # ngrok only
+      - "${WEB_BIND_IP:+${WEB_BIND_IP}:}80:80"
+      - "${WEB_BIND_IP:+${WEB_BIND_IP}:}443:443"
+      - "${WEB_BIND_IP:+${WEB_BIND_IP}:}8443:8443" # ngrok only
     volumes:
       - ./apache/entrypoint.sh:/totara-entrypoint.sh
       - ./apache/httpd.conf:/usr/local/apache2/conf/httpd.conf

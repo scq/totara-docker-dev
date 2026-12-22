@@ -1,5 +1,9 @@
 #!/bin/bash
 
+# curl resolves every *.localhost name to loopback, so pass those requests on to the web server.
+# This lets Totara call apps at host-<port>.localhost, and other sites, by the URL a browser uses.
+socat TCP-LISTEN:80,bind=127.0.0.1,reuseaddr,fork TCP:nginx:80 &
+
 # Install new crontab using all .cron files
 if [[ -n $CONTAINERNAME && $CONTAINERNAME == $CRON_CONTAINER ]]; then
     if [ -e /etc/cron.d/*.cron ]; then

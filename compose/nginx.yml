@@ -10,20 +10,22 @@ services:
       - REMOTE_DATA
       - REMOTE_SRC
     ports:
-      - "80:80"
-      - "443:443"
-      - "8443:8443" # ngrok only
+      - "${WEB_BIND_IP:+${WEB_BIND_IP}:}80:80"
+      - "${WEB_BIND_IP:+${WEB_BIND_IP}:}443:443"
+      - "${WEB_BIND_IP:+${WEB_BIND_IP}:}8443:8443" # ngrok only
     volumes:
       - ./nginx/entrypoint.sh:/totara-entrypoint.sh
       - ./nginx/config/default.conf:/etc/nginx/conf.d/default.conf
       - ./nginx/config/local-server.conf:/etc/nginx/totara/local-server.conf
       - ./nginx/config/remote-server.conf:/etc/nginx/totara/remote-server.conf
       - ./nginx/config/server.conf:/tmp/server.conf
+      - host-proxy-socket:/run/host-proxy
       - ${LOCAL_SRC}:${REMOTE_SRC}
       - totara-data:${REMOTE_DATA}
       - coverage-report:/var/www/totara/coverage-report
     depends_on:
       - maildev
+      - host-proxy
     networks:
       totara:
         aliases:
@@ -92,7 +94,25 @@ services:
           - totara85.behat
           - totara85.behat.debug
           - totara85.behat.totaralms.com
-          
+
+  # Forwards host-<port>.localhost to that port on the host machine, see nginx/config/host-proxy.conf.template.
+  # It shares the network of the Docker host, so that on Linux it can reach servers that only listen on loopback.
+  host-proxy:
+    image: nginx:1.30
+    container_name: totara_host_proxy
+    restart: ${RESTART_POLICY:-no}
+    network_mode: host
+    # A killed container leaves its socket behind, and nginx will not start if the file exists.
+    entrypoint: ["/bin/sh", "-c", "rm -f /run/host-proxy/proxy.sock && exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
+    environment:
+      TZ: ${TIME_ZONE}
+      HOST_IP: ${HOST_IP:-host.docker.internal}
+      NGINX_ENTRYPOINT_LOCAL_RESOLVERS: 1
+    volumes:
+      - ./nginx/config/host-proxy.conf.template:/etc/nginx/templates/default.conf.template
+      - host-proxy-socket:/run/host-proxy
+
 volumes:
   totara-data:
   coverage-report:
+  host-proxy-socket:

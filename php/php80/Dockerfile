@@ -33,6 +33,7 @@ RUN apt-get update \
         libmemcached-dev \
         zip \
         netcat \
+        socat \
         bc \
         ghostscript \
         graphviz \

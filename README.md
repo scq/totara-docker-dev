@@ -50,6 +50,15 @@ run offers to switch you to the latest release.
 
 **[See the wiki](../../wiki) for detailed documentation on installation and usage.**
 
+### Reaching servers on your machine
+
+With nginx running, `http://host-<port>.localhost` is port `<port>` on your machine, both in your browser and from
+Totara. For example, an app served by Vite on port 5173 is at `http://host-5173.localhost`. You can put a name in front,
+such as `http://my-app.host-5173.localhost`, to give each app its own origin.
+
+On a Mac the server has to listen on `127.0.0.1`. Vite listens on `::1` only by default, so set `server.host` to
+`127.0.0.1` in its config.
+
 ## Contribute
 
 Please check out the [contributing guide](CONTRIBUTING.md) for more information on how you can help us.

@@ -56,6 +56,15 @@ With nginx running, `http://host-<port>.localhost` is port `<port>` on your mach
 Totara. For example, an app served by Vite on port 5173 is at `http://host-5173.localhost`. You can put a name in front,
 such as `http://my-app.host-5173.localhost`, to give each app its own origin.
 
+To install a Totara app you are developing, build its dev package and run this in the app's directory:
+
+```bash
+tdd app install <site>
+```
+
+`<site>` is the site's directory name in `LOCAL_SRC`. The command installs `dist/package-dev.zip`, or the package you name
+after the site, and changes a `http://localhost:<port>` URL in its manifest to `http://host-<port>.localhost`.
+
 On a Mac the server has to listen on `127.0.0.1`. Vite listens on `::1` only by default, so set `server.host` to
 `127.0.0.1` in its config.
 

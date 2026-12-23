@@ -1,0 +1,28 @@
+name: Test tdd
+
+on:
+  pull_request:
+    paths:
+      - 'bin/tdd'
+      - 'tdd/**'
+      - '.github/workflows/test-tdd.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test-tdd:
+    name: Test tdd (Python ${{ matrix.python-version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.9 is the version macOS ships
+        python-version: ['3.9', '3']
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 1
+      - name: Run tests
+        run: docker run --rm -v "$PWD:/app" -w /app python:${{ matrix.python-version }}-alpine python -m unittest discover -t . -s tdd/tests
